@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Empire of the Fallen Sky</title>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #cccccc;
+            overflow: hidden;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        #gameCanvas {
+            border: 3px solid #ff8800;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 100%);
+            box-shadow: 0 8px 32px rgba(255, 136, 0, 0.4), inset 0 0 20px rgba(255, 136, 0, 0.1);
+            display: block;
+            margin: 20px auto;
+        }
+        h1 {
+            color: #ff8800;
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-shadow: 0 0 20px rgba(255, 136, 0, 0.5);
+            font-weight: bold;
+        }
+        .info {
+            color: #999999;
+            font-size: 14px;
+            margin-bottom: 20px;
+            max-width: 600px;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #cccccc;
+            font-size: 13px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 136, 0, 0.3);
+        }
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #4ade80;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+        .enemy-count {
+            position: absolute;
+            top: 50px;
+            left: 20px;
+            color: #ff6b6b;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+        .player-level {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            color: #60a5fa;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+        }
+        .ability-cooldown {
+            position: absolute;
+            top: 110px;
+            left: 20px;
+            color: #fbbf24;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+        }
+        .overlay-content {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.9) 100%);
+            border-radius: 16px;
+            border: 2px solid #ff8800;
+            box-shadow: 0 8px 32px rgba(255, 136, 0, 0.3);
+        }
+        .overlay h2 {
+            color: #ff8800;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 136, 0, 0.5);
+        }
+        .overlay p {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        .overlay button {
+            background: linear-gradient(135deg, #ff8800 0%, #ff6600 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 136, 0, 0.3);
+        }
+        .overlay button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 136, 0, 0.5);
+        }
+        .instructions {
+            text-align: left;
+            color: #cccccc;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🏰 Empire of the Fallen Sky</h1>
+        <div class="info">A cinematic AAA-inspired mobile RPG featuring political intrigue, mythic prophecies, and cosmic threats across multiple biomes</div>
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        
+        <!-- HUD Elements -->
+        <div class="hud">Score: <span id="score">0</span></div>
+        <div class="enemy-count">Enemies: <span id="enemyCount">0</span>/0</div>
+        <div class="player-level">Level: <span id="playerLevel">1</span></div>
+        <div class="ability-cooldown">
+            Cosmic Strike: <span id="cosmicStrikeReady">READY</span> | 
+            Phase Dash: <span id="phaseDashReady">READY</span>
+        </div>
+        
+        <div class="controls">
+            <strong>Controls:</strong><br>
+            ARROW KEYS/WASD - Move | SPACEBAR - Jump/Cosmic Strike | LEFT SHIFT - Phase Dash<br>
+            Defeat all enemies to unlock the goal portal, then reach it to complete the level!
+        </div>
+        
+        <div id="status" style="margin-top: 10px; color: #4ade80; font-size: 12px;">Game loaded successfully!</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const enemyCountElement = document.getElementById('enemyCount');
+        const playerLevelElement = document.getElementById('playerLevel');
+        const cosmicStrikeReadyElement = document.getElementById('cosmicStrikeReady');
+        const phaseDashReadyElement = document.getElementById('phaseDashReady');
+        
+        // Game state matching the RPG mechanics
+        let gameState = 'start'; // start, playing, victory, defeat
+        let score = 0;
+        let enemiesDefeated = 0;
+        const canvasWidth = 1280;
+        const canvasHeight = 720;
+        
+        // Player stats matching Player.gd
+        let player = {
+            x: 100,
+            y: 500,
+            width: 40,
+            height: 60,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 200, // pixels per second
+            jumpPower: -400,
+            onGround: false,
+            health: 150,
+            maxHealth: 150,
+            attackPower: 25,
+            defense: 10,
+            level: 1,
+            experience: 0,
+            experienceToNextLevel: 100,
+            color: '#4a9eff',
+            isDashing: false,
+            dashTimer: 0,
+            dashDuration: 0.3,
+            cosmicStrikeReady: true,
+            cosmicStrikeCooldown: 2.0,
+            cosmicStrikeTimer: 0,
+            phaseDashReady: true,
+            phaseDashCooldown: 3.0,
+            phaseDashTimer: 0
+        };
+        
+        // Game world
+        let platforms = [
+            {x: 0, y: 650, width: 1600, height: 100, color: '#2d2d30'},
+            {x: 300, y: 500, width: 200, height: 30, color: '#3c3c3c'},
+            {x: 600, y: 400, width: 150, height: 30, color: '#3c3c3c'},
+            {x: 900, y: 450, width: 200, height: 30, color: '#3c3c3c'}
+        ];
+        
+        // Enemies with different behaviors matching Enemy.gd
+        let enemies = [
+            {
+                x: 400, y: 450, width: 35, height: 50,
+                health: 50, maxHealth: 50, speed: 80, damage: 15,
+                behavior: 'patrol', patrolStart: 400, patrolDistance: 100,
+                direction: 1, experienceValue: 25, color: '#ff4444',
+                detectionRange: 150, attackRange: 50, canAttack: true, attackCooldown: 2.0, attackTimer: 0
+            },
+            {
+                x: 700, y: 350, width: 35, height: 50,
+                health: 75, maxHealth: 75, speed: 100, damage: 20,
+                behavior: 'chase', patrolStart: 700, patrolDistance: 100,
+                direction: 1, experienceValue: 35, color: '#ff8844',
+                detectionRange: 150, attackRange: 50, canAttack: true, attackCooldown: 2.0, attackTimer: 0
+            },
+            {
+                x: 1000, y: 400, width: 35, height: 50,
+                health: 60, maxHealth: 60, speed: 90, damage: 18,
+                behavior: 'shoot', patrolStart: 1000, patrolDistance: 100,
+                direction: 1, experienceValue: 30, color: '#44ffff',
+                detectionRange: 200, attackRange: 200, canAttack: true, attackCooldown: 2.5, attackTimer: 0
+            }
+        ];
+        
+        // Collectibles
+        let collectibles = [
+            {x: 350, y: 450, width: 30, height: 30, type: 'health', value: 30, collected: false, color: '#ff4444'},
+            {x: 650, y: 350, width: 30, height: 30, type: 'experience', value: 50, collected: false, color: '#44ffff'},
+            {x: 950, y: 400, width: 30, height: 30, type: 'health', value: 30, collected: false, color: '#ff4444'},
+            {x: 500, y: 250, width: 30, height: 30, type: 'experience', value: 50, collected: false, color: '#44ffff'}
+        ];
+        
+        // Level goal
+        let levelGoal = {
+            x: 1200, y: 350, width: 60, height: 80,
+            isActive: false, color: '#44ff44'
+        };
+        
+        // Projectiles
+        let projectiles = [];
+        
+        // Effects
+        let effects = [];
+        
+        // Input handling
+        let keys = {};
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            keys[e.code] = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+            keys[e.code] = false;
+        });
+        
+        // Game constants
+        const gravity = 980; // pixels per second squared
+        const friction = 0.8;
+        
+        // Collision detection
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        function checkPlatformCollision(entity, platform) {
+            const entityBottom = entity.y + entity.height;
+            const entityRight = entity.x + entity.width;
+            const platformTop = platform.y;
+            const platformBottom = platform.y + platform.height;
+            const platformLeft = platform.x;
+            const platformRight = platform.x + platform.width;
+            
+            // Check if entity is colliding with platform
+            if (entityRight > platformLeft && entity.x < platformRight &&
+                entityBottom > platformTop && entity.y < platformBottom) {
+                
+                // Determine collision side
+                const overlapLeft = entityRight - platformLeft;
+                const overlapRight = platformRight - entity.x;
+                const overlapTop = entityBottom - platformTop;
+                const overlapBottom = platformBottom - entity.y;
+                
+                const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+                
+                if (minOverlap === overlapTop && entity.velocityY >= 0) {
+                    // Landing on top
+                    entity.y = platformTop - entity.height;
+                    entity.velocityY = 0;
+                    entity.onGround = true;
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // Update functions
+        function updatePlayer(delta) {
+            if (gameState !== 'playing') return;
+            
+            // Handle dash
+            if (player.isDashing) {
+                player.dashTimer -= delta;
+                if (player.dashTimer <= 0) {
+                    player.isDashing = false;
+                }
+            } else {
+                // Apply gravity
+                if (!player.onGround) {
+                    player.velocityY += gravity * delta;
+                }
+                
+                // Handle jump
+                if ((keys[' '] || keys['Space']) && player.onGround) {
+                    player.velocityY = player.jumpPower;
+                    player.onGround = false;
+                }
+                
+                // Handle movement
+                let direction = 0;
+                if (keys['arrowleft'] || keys['a']) direction = -1;
+                if (keys['arrowright'] || keys['d']) direction = 1;
+                
+                if (direction !== 0) {
+                    player.velocityX = direction * player.speed;
+                } else {
+                    player.velocityX *= friction;
+                }
+                
+                // Handle abilities
+                handlePlayerAbilities(delta);
+            }
+            
+            // Update position
+            player.x += player.velocityX * delta;
+            player.y += player.velocityY * delta;
+            
+            // Platform collision
+            player.onGround = false;
+            for (const platform of platforms) {
+                checkPlatformCollision(player, platform);
+            }
+            
+            // Keep player in bounds
+            player.x = Math.max(0, Math.min(canvasWidth - player.width, player.x));
+            if (player.y > canvasHeight) {
+                player.health = 0;
+                checkGameOver();
+            }
+            
+            // Update ability cooldowns
+            if (!player.cosmicStrikeReady) {
+                player.cosmicStrikeTimer -= delta;
+                if (player.cosmicStrikeTimer <= 0) {
+                    player.cosmicStrikeReady = true;
+                    cosmicStrikeReadyElement.textContent = 'READY';
+                    cosmicStrikeReadyElement.style.color = '#4ade80';
+                }
+            }
+            
+            if (!player.phaseDashReady) {
+                player.phaseDashTimer -= delta;
+                if (player.phaseDashTimer <= 0) {
+                    player.phaseDashReady = true;
+                    phaseDashReadyElement.textContent = 'READY';
+                    phaseDashReadyElement.style.color = '#4ade80';
+                }
+            }
+        }
+        
+        function handlePlayerAbilities(delta) {
+            // Cosmic Strike (Spacebar in air)
+            if ((keys[' '] || keys['Space']) && !player.onGround && player.cosmicStrikeReady) {
+                performCosmicStrike();
+                player.cosmicStrikeReady = false;
+                player.cosmicStrikeTimer = player.cosmicStrikeCooldown;
+                cosmicStrikeReadyElement.textContent = Math.ceil(player.cosmicStrikeTimer) + 's';
+                cosmicStrikeReadyElement.style.color = '#ff6b6b';
+            }
+            
+            // Phase Dash (Left Shift)
+            if ((keys['shift'] || keys['ShiftLeft']) && player.phaseDashReady) {
+                performPhaseDash();
+                player.phaseDashReady = false;
+                player.phaseDashTimer = player.phaseDashCooldown;
+                phaseDashReadyElement.textContent = Math.ceil(player.phaseDashTimer) + 's';
+                phaseDashReadyElement.style.color = '#ff6b6b';
+            }
+        }
+        
+        function performCosmicStrike() {
+            // Create cosmic strike effect
+            effects.push({
+                type: 'cosmic_strike',
+                x: player.x + player.width / 2,
+                y: player.y + player.height / 2,
+                radius: 80,
+                maxRadius: 80,
+                duration: 0.5,
+                timer: 0.5,
+                color: 'rgba(255, 136, 0, 0.6)'
+            });
+            
+            // Damage enemies in range
+            for (const enemy of enemies) {
+                if (enemy.health <= 0) continue;
+                
+                const dx = (enemy.x + enemy.width / 2) - (player.x + player.width / 2);
+                const dy = (enemy.y + enemy.height / 2) - (player.y + player.height / 2);
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance <= 80) {
+                    const damage = player.attackPower * 2;
+                    enemy.health -= damage;
+                    score += 50;
+                    
+                    if (enemy.health <= 0) {
+                        enemiesDefeated++;
+                        player.experience += enemy.experienceValue;
+                        score += 100;
+                        checkLevelUp();
+                    }
+                }
+            }
+        }
+        
+        function performPhaseDash() {
+            player.isDashing = true;
+            player.dashTimer = player.dashDuration;
+            
+            // Determine dash direction
+            let dashDirection = {x: 0, y: 0};
+            if (keys['arrowleft'] || keys['a']) dashDirection.x = -1;
+            if (keys['arrowright'] || keys['d']) dashDirection.x = 1;
+            if (keys['arrowup'] || keys['w']) dashDirection.y = -1;
+            if (keys['arrowdown'] || keys['s']) dashDirection.y = 1;
+            
+            // Normalize direction
+            const length = Math.sqrt(dashDirection.x * dashDirection.x + dashDirection.y * dashDirection.y);
+            if (length > 0) {
+                dashDirection.x /= length;
+                dashDirection.y /= length;
+            } else {
+                dashDirection.x = player.velocityX > 0 ? 1 : -1;
+            }
+            
+            // Apply dash velocity
+            player.velocityX = dashDirection.x * player.speed * 2.5;
+            player.velocityY = dashDirection.y * player.speed * 2.5;
+            
+            // Create dash effect
+            effects.push({
+                type: 'phase_dash',
+                x: player.x + player.width / 2,
+                y: player.y + player.height / 2,
+                timer: 0.3,
+                color: 'rgba(96, 165, 250, 0.8)'
+            });
+        }
+        
+        function updateEnemies(delta) {
+            if (gameState !== 'playing') return;
+            
+            for (const enemy of enemies) {
+                if (enemy.health <= 0) continue;
+                
+                // Update attack cooldown
+                if (!enemy.canAttack) {
+                    enemy.attackTimer -= delta;
+                    if (enemy.attackTimer <= 0) {
+                        enemy.canAttack = true;
+                    }
+                }
+                
+                // AI behavior
+                const dx = (player.x + player.width / 2) - (enemy.x + enemy.width / 2);
+                const dy = (player.y + player.height / 2) - (enemy.y + enemy.height / 2);
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                switch (enemy.behavior) {
+                    case 'patrol':
+                        enemy.x += enemy.speed * enemy.direction * delta;
+                        if (Math.abs(enemy.x - enemy.patrolStart) >= enemy.patrolDistance) {
+                            enemy.direction *= -1;
+                        }
+                        break;
+                        
+                    case 'chase':
+                        if (distance <= enemy.detectionRange) {
+                            if (distance > enemy.attackRange) {
+                                enemy.x += (dx / distance) * enemy.speed * delta;
+                                enemy.y += (dy / distance) * enemy.speed * delta;
+                            } else if (enemy.canAttack) {
+                                // Attack player
+                                const actualDamage = Math.max(0, enemy.damage - player.defense);
+                                player.health -= actualDamage;
+                                enemy.canAttack = false;
+                                enemy.attackTimer = enemy.attackCooldown;
+                                checkGameOver();
+                            }
+                        }
+                        break;
+                        
+                    case 'shoot':
+                        if (distance <= enemy.detectionRange) {
+                            if (enemy.canAttack) {
+                                // Shoot projectile
+                                projectiles.push({
+                                    x: enemy.x + enemy.width / 2,
+                                    y: enemy.y + enemy.height / 2,
+                                    velocityX: (dx / distance) * 300,
+                                    velocityY: (dy / distance) * 300,
+                                    damage: enemy.damage,
+                                    radius: 8,
+                                    color: '#ff8844',
+                                    lifetime: 3.0,
+                                    timer: 3.0
+                                });
+                                enemy.canAttack = false;
+                                enemy.attackTimer = enemy.attackCooldown;
+                            }
+                        }
+                        break;
+                }
+                
+                // Platform collision for enemies
+                enemy.onGround = false;
+                for (const platform of platforms) {
+                    checkPlatformCollision(enemy, platform);
+                }
+                
+                // Check collision with player
+                if (checkCollision(player, enemy) && !player.isDashing) {
+                    const actualDamage = Math.max(0, enemy.damage - player.defense);
+                    player.health -= actualDamage;
+                    checkGameOver();
+                }
+            }
+        }
+        
+        function updateProjectiles(delta) {
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const projectile = projectiles[i];
+                
+                // Update position
+                projectile.x += projectile.velocityX * delta;
+                projectile.y += projectile.velocityY * delta;
+                
+                // Update lifetime
+                projectile.timer -= delta;
+                if (projectile.timer <= 0) {
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with player
+                if (checkCollision(player, {
+                    x: projectile.x - projectile.radius,
+                    y: projectile.y - projectile.radius,
+                    width: projectile.radius * 2,
+                    height: projectile.radius * 2
+                }) && !player.isDashing) {
+                    const actualDamage = Math.max(0, projectile.damage - player.defense);
+                    player.health -= actualDamage;
+                    projectiles.splice(i, 1);
+                    checkGameOver();
+                    continue;
+                }
+                
+                // Check collision with platforms
+                for (const platform of platforms) {
+                    if (checkCollision({
+                        x: projectile.x - projectile.radius,
+                        y: projectile.y - projectile.radius,
+                        width: projectile.radius * 2,
+                        height: projectile.radius * 2
+                    }, platform)) {
+                        projectiles.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+        }
+        
+        function updateCollectibles(delta) {
+            for (const collectible of collectibles) {
+                if (collectible.collected) continue;
+                
+                // Floating animation
+                collectible.floatOffset = Math.sin(Date.now() * 0.002) * 10;
+                
+                // Check collision with player
+                if (checkCollision(player, collectible)) {
+                    collectible.collected = true;
+                    
+                    // Apply effect
+                    switch (collectible.type) {
+                        case 'health':
+                            player.health = Math.min(player.maxHealth, player.health + collectible.value);
+                            break;
+                        case 'experience':
+                            player.experience += collectible.value;
+                            score += collectible.value * 10;
+                            checkLevelUp();
+                            break;
+                    }
+                    
+                    // Create collection effect
+                    effects.push({
+                        type: 'collection',
+                        x: collectible.x + collectible.width / 2,
+                        y: collectible.y + collectible.height / 2,
+                        timer: 0.5,
+                        color: collectible.color
+                    });
+                }
+            }
+        }
+        
+        function updateEffects(delta) {
+            for (let i = effects.length - 1; i >= 0; i--) {
+                const effect = effects[i];
+                effect.timer -= delta;
+                
+                if (effect.timer <= 0) {
+                    effects.splice(i, 1);
+                    continue;
+                }
+                
+                if (effect.type === 'cosmic_strike') {
+                    effect.radius = effect.maxRadius * (1 - effect.timer / 0.5);
+                }
+            }
+        }
+        
+        function checkLevelUp() {
+            while (player.experience >= player.experienceToNextLevel) {
+                player.experience -= player.experienceToNextLevel;
+                player.level++;
+                player.experienceToNextLevel = Math.floor(player.experienceToNextLevel * 1.5);
+                
+                // Increase stats
+                player.maxHealth += 20;
+                player.health = player.maxHealth;
+                player.attackPower += 5;
+                player.defense += 2;
+                player.speed += 10;
+                
+                // Create level up effect
+                effects.push({
+                    type: 'level_up',
+                    x: player.x + player.width / 2,
+                    y: player.y + player.height / 2,
+                    timer: 1.0,
+                    color: 'rgba(255, 215, 0, 0.8)'
+                });
+            }
+        }
+        
+        function checkWinCondition() {
+            // Check if all enemies are defeated
+            const aliveEnemies = enemies.filter(e => e.health > 0).length;
+            if (aliveEnemies === 0 && !levelGoal.isActive) {
+                levelGoal.isActive = true;
+            }
+            
+            // Check if player reached the goal
+            if (levelGoal.isActive && checkCollision(player, levelGoal)) {
+                gameState = 'victory';
+                score += 1000;
+                showVictoryScreen();
+            }
+        }
+        
+        function checkGameOver() {
+            if (player.health <= 0) {
+                gameState = 'defeat';
+                showDefeatScreen();
+            }
+        }
+        
+        // Rendering functions
+        function render() {
+            // Clear canvas
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Draw platforms
+            for (const platform of platforms) {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                ctx.strokeStyle = '#4a4a4a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            }
+            
+            // Draw collectibles
+            for (const collectible of collectibles) {
+                if (collectible.collected) continue;
+                
+                const y = collectible.y + (collectible.floatOffset || 0);
+                
+                ctx.fillStyle = collectible.color;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.arc(collectible.x + collectible.width / 2, y + collectible.height / 2, collectible.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+                
+                // Glow effect
+                ctx.shadowColor = collectible.color;
+                ctx.shadowBlur = 10;
+                ctx.strokeStyle = collectible.color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+            
+            // Draw level goal
+            if (levelGoal.isActive) {
+                ctx.fillStyle = levelGoal.color;
+                ctx.globalAlpha = 0.6 + Math.sin(Date.now() * 0.003) * 0.2;
+                ctx.fillRect(levelGoal.x, levelGoal.y, levelGoal.width, levelGoal.height);
+                ctx.globalAlpha = 1.0;
+                
+                // Portal effect
+                ctx.strokeStyle = levelGoal.color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(levelGoal.x, levelGoal.y, levelGoal.width, levelGoal.height);
+            }
+            
+            // Draw enemies
+            for (const enemy of enemies) {
+                if (enemy.health <= 0) continue;
+                
+                ctx.fillStyle = enemy.color;
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                
+                // Health bar
+                const healthPercent = enemy.health / enemy.maxHealth;
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(enemy.x, enemy.y - 8, enemy.width, 4);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(enemy.x, enemy.y - 8, enemy.width * healthPercent, 4);
+            }
+            
+            // Draw projectiles
+            for (const projectile of projectiles) {
+                ctx.fillStyle = projectile.color;
+                ctx.beginPath();
+                ctx.arc(projectile.x, projectile.y, projectile.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw effects
+            for (const effect of effects) {
+                switch (effect.type) {
+                    case 'cosmic_strike':
+                        ctx.fillStyle = effect.color;
+                        ctx.globalAlpha = effect.timer / 0.5;
+                        ctx.beginPath();
+                        ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = 1.0;
+                        break;
+                        
+                    case 'phase_dash':
+                        ctx.fillStyle = effect.color;
+                        ctx.globalAlpha = effect.timer / 0.3;
+                        ctx.fillRect(player.x - 10, player.y - 10, player.width + 20, player.height + 20);
+                        ctx.globalAlpha = 1.0;
+                        break;
+                        
+                    case 'collection':
+                        ctx.fillStyle = effect.color;
+                        ctx.globalAlpha = effect.timer / 0.5;
+                        ctx.beginPath();
+                        ctx.arc(effect.x, effect.y, 20 * (1 - effect.timer / 0.5), 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = 1.0;
+                        break;
+                        
+                    case 'level_up':
+                        ctx.fillStyle = effect.color;
+                        ctx.globalAlpha = effect.timer / 1.0;
+                        ctx.font = '24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('LEVEL UP!', effect.x, effect.y - 30);
+                        ctx.globalAlpha = 1.0;
+                        break;
+                }
+            }
+            
+            // Draw player
+            if (player.health > 0) {
+                ctx.fillStyle = player.isDashing ? '#60a5fa' : player.color;
+                ctx.fillRect(player.x, player.y, player.width, player.height);
+                
+                // Player health bar
+                const playerHealthPercent = player.health / player.maxHealth;
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(player.x, player.y - 8, player.width, 4);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(player.x, player.y - 8, player.width * playerHealthPercent, 4);
+            }
+            
+            // Update HUD
+            scoreElement.textContent = score;
+            const aliveEnemies = enemies.filter(e => e.health > 0).length;
+            enemyCountElement.textContent = aliveEnemies + '/' + enemies.length;
+            playerLevelElement.textContent = player.level;
+        }
+        
+        // UI functions
+        function showStartScreen() {
+            const overlay = document.createElement('div');
+            overlay.className = 'overlay';
+            overlay.innerHTML = `
+                <div class="overlay-content">
+                    <h2>🏰 Empire of the Fallen Sky</h2>
+                    <p>A cinematic AAA-inspired mobile RPG</p>
+                    <ul class="instructions">
+                        <li>🎮 ARROW KEYS/WASD - Move</li>
+                        <li>🚀 SPACEBAR - Jump/Cosmic Strike (in air)</li>
+                        <li>⚡ LEFT SHIFT - Phase Dash</li>
+                        <li>⚔️ Defeat all enemies to unlock the goal</li>
+                        <li>🎯 Reach the goal to complete the level</li>
+                        <li>💎 Collect health potions and experience orbs</li>
+                        <li>📈 Level up to increase your power</li>
+                    </ul>
+                    <button onclick="startGame()">Start Adventure</button>
+                </div>
+            `;
+            document.getElementById('gameContainer').appendChild(overlay);
+        }
+        
+        function showVictoryScreen() {
+            const overlay = document.createElement('div');
+            overlay.className = 'overlay';
+            overlay.innerHTML = `
+                <div class="overlay-content">
+                    <h2>🎉 Victory!</h2>
+                    <p>You have cleared the level!</p>
+                    <p>Final Score: ${score}</p>
+                    <p>Level Reached: ${player.level}</p>
+                    <button onclick="restartGame()">Play Again</button>
+                </div>
+            `;
+            document.getElementById('gameContainer').appendChild(overlay);
+        }
+        
+        function showDefeatScreen() {
+            const overlay = document.createElement('div');
+            overlay.className = 'overlay';
+            overlay.innerHTML = `
+                <div class="overlay-content">
+                    <h2>💀 Defeat</h2>
+                    <p>The empire has fallen...</p>
+                    <p>Final Score: ${score}</p>
+                    <p>Level Reached: ${player.level}</p>
+                    <button onclick="restartGame()">Try Again</button>
+                </div>
+            `;
+            document.getElementById('gameContainer').appendChild(overlay);
+        }
+        
+        function startGame() {
+            gameState = 'playing';
+            const overlay = document.querySelector('.overlay');
+            if (overlay) overlay.remove();
+        }
+        
+        function restartGame() {
+            // Reset game state
+            gameState = 'playing';
+            score = 0;
+            enemiesDefeated = 0;
+            
+            // Reset player
+            player.x = 100;
+            player.y = 500;
+            player.health = player.maxHealth;
+            player.level = 1;
+            player.experience = 0;
+            player.experienceToNextLevel = 100;
+            player.velocityX = 0;
+            player.velocityY = 0;
+            player.cosmicStrikeReady = true;
+            player.phaseDashReady = true;
+            
+            // Reset enemies
+            enemies[0].health = 50;
+            enemies[0].x = 400;
+            enemies[1].health = 75;
+            enemies[1].x = 700;
+            enemies[2].health = 60;
+            enemies[2].x = 1000;
+            
+            // Reset collectibles
+            for (const collectible of collectibles) {
+                collectible.collected = false;
+            }
+            
+            // Reset goal
+            levelGoal.isActive = false;
+            
+            // Clear projectiles and effects
+            projectiles = [];
+            effects = [];
+            
+            // Remove overlay
+            const overlay = document.querySelector('.overlay');
+            if (overlay) overlay.remove();
+        }
+        
+        // Game loop
+        let lastTime = performance.now();
+        function gameLoop(currentTime) {
+            const delta = (currentTime - lastTime) / 1000; // Convert to seconds
+            lastTime = currentTime;
+            
+            if (gameState === 'playing') {
+                updatePlayer(delta);
+                updateEnemies(delta);
+                updateProjectiles(delta);
+                updateCollectibles(delta);
+                updateEffects(delta);
+                checkWinCondition();
+            }
+            
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Initialize game
+        showStartScreen();
+        gameLoop(performance.now());
+        
+        console.log('🎮 Empire of the Fallen Sky loaded successfully! Type: RPG');
+    </script>
+</body>
+</html>

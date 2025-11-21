@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://level_goal_scene"]
+
+[ext_resource type="Script" path="res://scripts/LevelGoal.gd" id="1_level_goal"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 30.0
+
+[node name="LevelGoal" type="Area2D"]
+script = ExtResource("1_level_goal")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.3, 1, 0.3, 1)
+scale = Vector2(1.5, 1.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="PortalEffect" type="Node2D" parent="."]

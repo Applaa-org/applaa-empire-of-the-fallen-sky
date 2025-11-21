@@ -1,0 +1,229 @@
+[gd_scene load_steps=8 format=3 uid="uid://main_scene"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://player_scene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/StartScreen.gd" id="3_start_screen"]
+[ext_resource type="Script" path="res://scripts/VictoryScreen.gd" id="4_victory_screen"]
+[ext_resource type="Script" path="res://scripts/DefeatScreen.gd" id="5_defeat_screen"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1600, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform1"]
+size = Vector2(200, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform2"]
+size = Vector2(150, 30)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(100, 400)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+position = Vector2(800, 650)
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Platform1" type="StaticBody2D" parent="."]
+position = Vector2(400, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
+shape = SubResource("RectangleShape2D_platform1")
+
+[node name="Platform2" type="StaticBody2D" parent="."]
+position = Vector2(700, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
+shape = SubResource("RectangleShape2D_platform2")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="StartScreen" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("3_start_screen")
+
+[node name="Background" type="ColorRect" parent="UILayer/StartScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.1, 0.1, 0.2, 0.9)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/StartScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+
+[node name="TitleLabel" type="Label" parent="UILayer/StartScreen/VBoxContainer"]
+layout_mode = 2
+text = "Empire of the Fallen Sky"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.5, 0, 1)
+horizontal_alignment = 1
+
+[node name="InstructionsLabel" type="Label" parent="UILayer/StartScreen/VBoxContainer"]
+layout_mode = 2
+text = "How to Play:
+• Use ARROW KEYS or WASD to move
+• Press SPACEBAR to jump
+• Press SPACEBAR (in air) for Cosmic Strike
+• Press LEFT SHIFT for Phase Dash
+• Defeat all enemies to unlock the goal
+• Reach the goal to complete the level
+• Collect health potions and experience orbs
+• Level up to increase your power"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="UILayer/StartScreen/VBoxContainer"]
+layout_mode = 2
+text = "Start Game"
+
+[node name="GameUI" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ScoreLabel" type="Label" parent="UILayer/GameUI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = -10.0
+text = "Score: 0"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
+
+[node name="EnemiesLabel" type="Label" parent="UILayer/GameUI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -70.0
+offset_right = 200.0
+offset_bottom = -40.0
+text = "Enemies: 0/0"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+
+[node name="VictoryScreen" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("4_victory_screen")
+
+[node name="Background" type="ColorRect" parent="UILayer/VictoryScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0.2, 0, 0.9)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/VictoryScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -100.0
+offset_right = 150.0
+offset_bottom = 100.0
+
+[node name="VictoryMessage" type="Label" parent="UILayer/VictoryScreen/VBoxContainer"]
+layout_mode = 2
+text = "Victory! You have cleared the level!"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UILayer/VictoryScreen/VBoxContainer"]
+layout_mode = 2
+text = "Final Score: 0"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="UILayer/VictoryScreen/VBoxContainer"]
+layout_mode = 2
+text = "Restart Level"
+
+[node name="NextLevelButton" type="Button" parent="UILayer/VictoryScreen/VBoxContainer"]
+layout_mode = 2
+text = "Next Level"
+
+[node name="MainMenuButton" type="Button" parent="UILayer/VictoryScreen/VBoxContainer"]
+layout_mode = 2
+text = "Main Menu"
+
+[node name="DefeatScreen" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("5_defeat_screen")
+
+[node name="Background" type="ColorRect" parent="UILayer/DefeatScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.2, 0, 0, 0.9)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/DefeatScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -100.0
+offset_right = 150.0
+offset_bottom = 100.0
+
+[node name="DefeatMessage" type="Label" parent="UILayer/DefeatScreen/VBoxContainer"]
+layout_mode = 2
+text = "Defeat! The empire has fallen..."
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UILayer/DefeatScreen/VBoxContainer"]
+layout_mode = 2
+text = "Final Score: 0"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="UILayer/DefeatScreen/VBoxContainer"]
+layout_mode = 2
+text = "Restart Game"
+
+[node name="MainMenuButton" type="Button" parent="UILayer/DefeatScreen/VBoxContainer"]
+layout_mode = 2
+text = "Main Menu"

@@ -1,0 +1,289 @@
+{
+  "game": {
+    "name": "Empire of the Fallen Sky",
+    "type": "2D",
+    "description": "A cinematic AAA-inspired mobile RPG featuring political intrigue, mythic prophecies, and cosmic threats across multiple biomes",
+    "genre": "rpg",
+    "version": "1.0.0"
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true,
+      "fullscreen": false
+    },
+    "physics": {
+      "enabled": true,
+      "gravity": 980
+    },
+    "rendering": {
+      "environment": {
+        "background_mode": "canvas",
+        "background_color": "#0a0a1a"
+      }
+    }
+  },
+  "player": {
+    "max_health": 150,
+    "speed": 200,
+    "jump_velocity": -400,
+    "attack_power": 25,
+    "defense": 10,
+    "abilities": [
+      {
+        "name": "Cosmic Strike",
+        "cooldown": 2.0,
+        "damage_multiplier": 2.0,
+        "range": 80,
+        "description": "Unleash a cosmic blast that damages all enemies in range"
+      },
+      {
+        "name": "Phase Dash",
+        "cooldown": 3.0,
+        "duration": 0.3,
+        "speed_multiplier": 2.5,
+        "description": "Dash through enemies and obstacles, becoming invulnerable"
+      }
+    ],
+    "progression": {
+      "level": 1,
+      "experience": 0,
+      "experience_to_next_level": 100,
+      "stat_growth_per_level": {
+        "max_health": 20,
+        "attack_power": 5,
+        "defense": 2,
+        "speed": 10
+      }
+    }
+  },
+  "enemies": [
+    {
+      "name": "Void Sentinel",
+      "health": 50,
+      "speed": 80,
+      "damage": 15,
+      "behavior": "patrol",
+      "experience_value": 25,
+      "description": "Ancient guardians of the void wastes, patrolling forgotten territories"
+    },
+    {
+      "name": "Sky Pirate",
+      "health": 75,
+      "speed": 100,
+      "damage": 20,
+      "behavior": "chase",
+      "experience_value": 35,
+      "description": "Ruthless raiders who prey on travelers across the fallen sky"
+    },
+    {
+      "name": "Cosmic Horror",
+      "health": 60,
+      "speed": 90,
+      "damage": 18,
+      "behavior": "shoot",
+      "experience_value": 30,
+      "description": "Eldritch beings from beyond the stars, firing projectiles of pure chaos"
+    },
+    {
+      "name": "Ancient Guardian",
+      "health": 100,
+      "speed": 120,
+      "damage": 25,
+      "behavior": "custom",
+      "experience_value": 50,
+      "description": "Powerful protectors of ancient relics and forgotten knowledge"
+    }
+  ],
+  "collectibles": [
+    {
+      "type": "health",
+      "value": 30,
+      "description": "Restores 30 health points"
+    },
+    {
+      "type": "experience",
+      "value": 50,
+      "description": "Grants 50 experience points"
+    },
+    {
+      "type": "power",
+      "value": 5,
+      "description": "Permanently increases attack power by 5"
+    }
+  ],
+  "levels": [
+    {
+      "name": "Void Wastes",
+      "description": "The desolate plains where the empire first fell",
+      "background": "void_wastes",
+      "enemies": ["Void Sentinel", "Sky Pirate", "Cosmic Horror"],
+      "objectives": ["defeat_all_enemies", "reach_goal"]
+    },
+    {
+      "name": "Crystal Spire",
+      "description": "Ancient tower holding the secrets of the fallen sky",
+      "background": "crystal_spire",
+      "enemies": ["Sky Pirate", "Cosmic Horror", "Ancient Guardian"],
+      "objectives": ["defeat_all_enemies", "reach_goal"]
+    },
+    {
+      "name": "Faction Capital",
+      "description": "The last bastion of hope in the fallen empire",
+      "background": "faction_capital",
+      "enemies": ["Ancient Guardian", "Cosmic Horror"],
+      "objectives": ["defeat_all_enemies", "reach_goal"]
+    }
+  ],
+  "ui": {
+    "start_screen": {
+      "title": "Empire of the Fallen Sky",
+      "subtitle": "A cinematic RPG adventure",
+      "instructions": [
+        "Use ARROW KEYS or WASD to move",
+        "Press SPACEBAR to jump",
+        "Press SPACEBAR (in air) for Cosmic Strike",
+        "Press LEFT SHIFT for Phase Dash",
+        "Defeat all enemies to unlock the goal",
+        "Reach the goal to complete the level",
+        "Collect health potions and experience orbs",
+        "Level up to increase your power"
+      ]
+    },
+    "hud": {
+      "elements": ["health_bar", "level_display", "score", "enemy_count"]
+    },
+    "victory_screen": {
+      "title": "Victory!",
+      "subtitle": "You have cleared the level",
+      "options": ["restart_level", "next_level", "main_menu"]
+    },
+    "defeat_screen": {
+      "title": "Defeat!",
+      "subtitle": "The empire has fallen...",
+      "options": ["restart_game", "main_menu"]
+    }
+  },
+  "game_mechanics": {
+    "combat": {
+      "player_attacks": ["cosmic_strike", "phase_dash"],
+      "enemy_behaviors": ["patrol", "chase", "shoot", "custom"],
+      "damage_calculation": "damage - defense"
+    },
+    "progression": {
+      "experience_system": true,
+      "level_up_rewards": ["stat_increase", "health_restoration"],
+      "score_system": {
+        "enemy_defeat": 100,
+        "collectible": 50,
+        "level_complete": 1000
+      }
+    },
+    "objectives": {
+      "primary": "defeat_all_enemies",
+      "secondary": "reach_goal",
+      "optional": "collect_all_items"
+    }
+  },
+  "assets": {
+    "sprites": [
+      {
+        "name": "player",
+        "path": "res://assets/sprites/player.png",
+        "type": "character"
+      },
+      {
+        "name": "void_sentinel",
+        "path": "res://assets/sprites/void_sentinel.png",
+        "type": "enemy"
+      },
+      {
+        "name": "sky_pirate",
+        "path": "res://assets/sprites/sky_pirate.png",
+        "type": "enemy"
+      },
+      {
+        "name": "cosmic_horror",
+        "path": "res://assets/sprites/cosmic_horror.png",
+        "type": "enemy"
+      },
+      {
+        "name": "ancient_guardian",
+        "path": "res://assets/sprites/ancient_guardian.png",
+        "type": "enemy"
+      },
+      {
+        "name": "crystal_spire",
+        "path": "res://assets/sprites/crystal_spire.png",
+        "type": "background"
+      },
+      {
+        "name": "void_wastes",
+        "path": "res://assets/sprites/void_wastes.png",
+        "type": "background"
+      },
+      {
+        "name": "faction_capital",
+        "path": "res://assets/sprites/faction_capital.png",
+        "type": "background"
+      }
+    ],
+    "sounds": [
+      {
+        "name": "cosmic_strike",
+        "path": "res://assets/sounds/cosmic_strike.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "phase_dash",
+        "path": "res://assets/sounds/phase_dash.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "enemy_hit",
+        "path": "res://assets/sounds/enemy_hit.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "victory",
+        "path": "res://assets/sounds/victory.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "defeat",
+        "path": "res://assets/sounds/defeat.wav",
+        "type": "sfx"
+      }
+    ],
+    "music": [
+      {
+        "name": "main_theme",
+        "path": "res://assets/music/main_theme.ogg"
+      },
+      {
+        "name": "combat_theme",
+        "path": "res://assets/music/combat_theme.ogg"
+      },
+      {
+        "name": "exploration_theme",
+        "path": "res://assets/music/exploration_theme.ogg"
+      },
+      {
+        "name": "boss_theme",
+        "path": "res://assets/music/boss_theme.ogg"
+      }
+    ]
+  },
+  "scripts": [
+    "Player.gd",
+    "Enemy.gd",
+    "Main.gd",
+    "StartScreen.gd",
+    "VictoryScreen.gd",
+    "DefeatScreen.gd",
+    "Collectible.gd",
+    "LevelGoal.gd",
+    "EnemyProjectile.gd"
+  ]
+}
